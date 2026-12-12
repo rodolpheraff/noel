@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FBF5EC">
+<meta name="theme-color" content="#0B241D">
 <title>Joyeux Noël !</title>
 <meta property="og:title" content="Joyeux Noël !">
 <meta property="og:description" content="Un petit paquet de la part de Bérénice et Rodolphe">
@@ -12,116 +12,155 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Delius&family=Oleo+Script+Swash+Caps:wght@700&display=swap" rel="stylesheet">
 <style>
+  /* Memes couleurs que la video (video-v3/src/decor.tsx) */
   :root {
-    --ink: #25302B; --ink2: #46524B; --accent: #C8473B; --sapin: #2F6B57;
-    --paper: #FBF5EC; --paper2: #F1E6D3; --line: #E4D6BF;
+    --encre: #1E1712; --nuit: #0B241D; --sapin: #1F5A41; --sapin-clair: #2A6C4E;
+    --rouge: #B3352B; --rouge-sombre: #8E2A22; --creme: #F6E8CC; --or: #E9AE45; --lueur: #FFD98A;
   }
   * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; }
   body {
-    background: var(--paper); color: var(--ink);
-    font: 400 16px/1.45 Inter, system-ui, sans-serif;
-    display: flex; flex-direction: column; align-items: center;
-    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
-    overflow-x: hidden;
+    height: 100vh; height: 100dvh; overflow: hidden;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center;
+    padding: env(safe-area-inset-top) 0 max(18px, env(safe-area-inset-bottom));
+    color: var(--creme); font: 400 1.15rem/1.4 Delius, "Segoe Print", cursive;
+    background:
+      radial-gradient(ellipse at 50% 44%, transparent 35%, rgb(5 18 13 / .82) 100%),
+      radial-gradient(circle at 50% 46%, rgb(255 217 138 / .38), transparent 46%),
+      repeating-conic-gradient(from 6deg at 50% 46%, var(--sapin) 0 12deg, var(--sapin-clair) 12deg 24deg);
   }
-  #neige { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-  header, main, footer { position: relative; z-index: 1; width: 100%; max-width: 420px; }
-  header { text-align: center; margin: 8px 0 18px; }
-  h1 {
-    font: 800 clamp(2.2rem, 10vw, 3rem)/1 "Bricolage Grotesque", sans-serif;
-    letter-spacing: -.03em; color: var(--accent);
+  .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #neige { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  main { position: relative; width: 100%; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+  main > * { grid-area: 1 / 1; }
+
+  video {
+    height: min(100%, 100vw * 16 / 9); max-width: 100%; aspect-ratio: 9 / 16;
+    background: #0A1712; visibility: hidden; opacity: 0; transition: opacity .5s .35s;
   }
-  header .pour { margin-bottom: 6px; color: var(--ink2); font-size: 15px; }
-  header h1 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
-  .cadre {
-    position: relative; aspect-ratio: 9 / 16; width: auto;
-    height: min(calc(100vh - 190px), calc((100vw - 32px) * 16 / 9), 746px);
-    height: min(calc(100dvh - 190px), calc((100vw - 32px) * 16 / 9), 746px);
-    margin: 0 auto;
-    border-radius: 18px; overflow: hidden; background: var(--paper2);
-    box-shadow: 0 1px 0 var(--line), 0 18px 40px -18px rgba(37,48,43,.45);
+  .ouvert video { visibility: visible; opacity: 1; }
+
+  .cadeau {
+    width: min(86vw, 62vh, 520px); padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: opacity .3s .45s, visibility 0s .8s;
   }
-  video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--paper2); }
-  .lancer {
-    position: absolute; inset: 0; border: 0; cursor: pointer;
-    background: url(affiche.jpg) center / cover no-repeat;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-    padding-bottom: 14%; gap: 10px; font: inherit; color: var(--ink);
+  .cadeau svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cadeau:focus-visible { outline: 5px solid var(--or); outline-offset: 10px; border-radius: 24px; }
+  .couvercle { transform-box: view-box; transform-origin: 250px 190px; transition: transform .6s cubic-bezier(.3, -.3, .6, 1); }
+  .lecture { transform-box: fill-box; transform-origin: center; transition: scale .2s; }
+  .cadeau:hover .lecture { scale: 1.06; }
+  .cadeau:active .lecture { scale: .94; }
+  .ouvert .cadeau { opacity: 0; visibility: hidden; pointer-events: none; }
+  .ouvert .couvercle { transform: translate(90px, -420px) rotate(38deg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* le paquet fremit de temps en temps : il y a quelque chose dedans */
+    .boite { transform-box: view-box; transform-origin: 250px 480px; animation: fremit 3.2s ease-in-out infinite; }
+    .ouvert .boite { animation: none; }
+    @keyframes fremit {
+      0%, 62%, 100% { transform: none; }
+      68% { transform: rotate(-3deg); } 74% { transform: rotate(3deg) scaleY(1.02); }
+      80% { transform: rotate(-2deg); } 86% { transform: rotate(1.5deg); } 92% { transform: rotate(-.5deg); }
+    }
   }
-  .rond {
-    width: 84px; height: 84px; border-radius: 50%; background: var(--sapin);
-    display: grid; place-items: center;
-    box-shadow: 0 10px 24px -8px rgba(47,107,87,.7);
-    animation: pouls 1.8s ease-in-out infinite;
-  }
-  .rond svg { width: 34px; height: 34px; margin-left: 5px; fill: #fff; }
-  .lancer span { font-weight: 600; background: rgba(251,245,236,.92); padding: 4px 12px; border-radius: 99px; }
-  .lancer:focus-visible .rond { outline: 3px solid var(--accent); outline-offset: 4px; }
-  @keyframes pouls { 50% { transform: scale(1.07); } }
-  @media (prefers-reduced-motion: reduce) { .rond { animation: none; } }
-  footer { text-align: center; margin-top: 16px; font-size: 14px; color: var(--ink2); }
-  footer .son { display: inline-block; margin-bottom: 4px; }
+  @media (prefers-reduced-motion: reduce) { .couvercle { transition: none; } }
+
+  footer { position: relative; text-align: center; padding-top: 12px; }
+  .noms { font: 700 1.75rem/1.2 "Oleo Script Swash Caps", "Segoe Script", cursive; }
 </style>
 </head>
 <body>
 <canvas id="neige" aria-hidden="true"></canvas>
 
-<header>
-  <p class="pour">Pour Didier, Cath, Ophélie, Julien, Hugo et Léon</p>
-  <h1>Un cadeau à ouvrir</h1>
-</header>
-
-<main>
-  <div class="cadre">
-    <video id="video" src="video.mp4" poster="affiche.jpg" playsinline preload="metadata"></video>
-    <button class="lancer" id="lancer" aria-label="Lancer la vidéo">
-      <div class="rond"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div>
-      <span>Ouvrir le paquet</span>
-    </button>
-  </div>
+<main id="scene">
+  <h1 class="cache">Joyeux Noël !</h1>
+  <video id="video" src="video.mp4?v=3" playsinline preload="metadata"></video>
+  <button class="cadeau" id="lancer" aria-label="Ouvrir le cadeau et lancer la vidéo">
+    <svg viewBox="0 0 500 510" aria-hidden="true">
+      <defs>
+        <filter id="trait" filterUnits="userSpaceOnUse" x="-20" y="-20" width="540" height="550">
+          <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+      <ellipse cx="250" cy="484" rx="225" ry="20" fill="#05120D" opacity=".5"/>
+      <g class="boite" stroke="#1E1712" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+        <g filter="url(#trait)">
+          <path d="M58 218 L442 218 L432 480 L68 480Z" fill="#B3352B"/>
+          <path d="M352 222 L438 222 L428 476 L352 476Z" fill="#1E1712" opacity=".16" stroke="none"/>
+          <path d="M214 218 L286 218 L286 480 L214 480Z" fill="#F6E8CC"/>
+        </g>
+        <g class="couvercle"><g filter="url(#trait)">
+          <path d="M250 152 C150 10 62 52 96 112 C118 154 196 158 250 152 C304 158 382 154 404 112 C438 52 350 10 250 152Z" fill="#F6E8CC"/>
+          <path d="M240 144 C196 88 148 76 136 102 C130 124 186 138 232 144 M260 144 C304 88 352 76 364 102 C370 124 314 138 268 144" fill="#DDC79C" stroke-width="6"/>
+          <rect x="34" y="150" width="432" height="76" rx="11" fill="#B3352B"/>
+          <path d="M360 156 H460 V220 H360Z" fill="#1E1712" opacity=".16" stroke="none"/>
+          <path d="M214 150 H286 V226 H214Z" fill="#F6E8CC"/>
+          <path d="M60 170 H130" stroke="#E0786A" stroke-width="8"/>
+          <path d="M226 128 C226 112 274 112 274 128 V158 C274 170 226 170 226 158Z" fill="#F6E8CC"/>
+        </g></g>
+        <g class="lecture"><g filter="url(#trait)">
+          <circle cx="250" cy="352" r="82" fill="#1F5A41"/>
+          <circle cx="250" cy="352" r="66" fill="none" stroke="#E9AE45" stroke-width="5"/>
+          <path d="M228 314 L288 352 L228 390Z" fill="#F6E8CC"/>
+        </g></g>
+      </g>
+    </svg>
+  </button>
 </main>
 
 <footer>
-  <div class="son">🔊 Montez le son</div>
-  <div>Bérénice &amp; Rodolphe</div>
+  <p>🔊 Montez le son</p>
+  <p class="noms">Bérénice &amp; Rodolphe</p>
 </footer>
 
 <script>
+  const scene = document.getElementById('scene');
   const video = document.getElementById('video');
   const lancer = document.getElementById('lancer');
   lancer.addEventListener('click', () => {
-    lancer.remove();
+    scene.classList.add('ouvert');
     video.controls = true;
-    video.play();
+    video.play().catch(() => {}); // refuse par le telephone : les commandes restent affichees
+    video.focus({ preventScroll: true });
+  });
+  // A la fin, le paquet revient : on peut revoir la video
+  video.addEventListener('ended', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    scene.classList.remove('ouvert');
+    video.controls = false;
   });
 
-  // Neige legere
+  // La neige tombe tant que le paquet est ferme
   const c = document.getElementById('neige'), ctx = c.getContext('2d');
-  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
   let flocons = [];
-  function taille() {
-    c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
-    flocons = Array.from({ length: Math.round(innerWidth / 9) }, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height,
-      r: (1 + Math.random() * 2.2) * devicePixelRatio,
-      v: (.3 + Math.random() * .7) * devicePixelRatio, d: Math.random() * 6.28
+  function preparer() {
+    const d = devicePixelRatio;
+    c.width = innerWidth * d; c.height = innerHeight * d;
+    flocons = Array.from({ length: Math.min(110, Math.round(innerWidth / 6)) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height, r: (1.5 + Math.random() * 3.5) * d,
+      v: (.4 + Math.random() * .9) * d, p: Math.random() * 6.28, o: .45 + Math.random() * .5
     }));
+    peindre();
   }
-  function dessiner() {
+  function peindre() {
     ctx.clearRect(0, 0, c.width, c.height);
-    ctx.fillStyle = 'rgba(200,71,59,.18)';
-    for (const f of flocons) {
-      f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .4;
-      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
-    }
-    requestAnimationFrame(dessiner);
+    ctx.fillStyle = '#FFF8E8';
+    for (const f of flocons) { ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.29); ctx.fill(); }
   }
-  taille(); addEventListener('resize', taille);
-  if (!calme) dessiner();
+  function tomber() {
+    if (!scene.classList.contains('ouvert') && !calme.matches) {
+      for (const f of flocons) {
+        f.y += f.v; f.p += .012; f.x += Math.sin(f.p) * .5;
+        if (f.y > c.height + 10) { f.y = -10; f.x = Math.random() * c.width; }
+      }
+      peindre();
+    }
+    requestAnimationFrame(tomber);
+  }
+  preparer(); addEventListener('resize', preparer); tomber();
 </script>
 </body>
 </html>
